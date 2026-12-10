@@ -9,13 +9,17 @@ import { usePrefersReducedMotion } from "@/hooks/useReducedMotion";
 
 interface ExperienceCanvasProps {
   isActive: boolean;
+  powerPreference: WebGLPowerPreference;
   onContextLost: (reason: string) => void;
+  onRendererReady?: (ready: boolean) => void;
   onPerfSample?: (snapshot: PerfSnapshot) => void;
 }
 
 export default function ExperienceCanvas({
   isActive,
+  powerPreference,
   onContextLost,
+  onRendererReady,
   onPerfSample,
 }: ExperienceCanvasProps) {
   const [dpr, setDpr] = useState(1.25);
@@ -24,20 +28,27 @@ export default function ExperienceCanvas({
   const lostHandlerRef = useRef<((event: Event) => void) | null>(null);
   const isUnmountingRef = useRef(false);
   const onContextLostRef = useRef(onContextLost);
+  const onRendererReadyRef = useRef(onRendererReady);
 
   useEffect(() => {
     onContextLostRef.current = onContextLost;
   }, [onContextLost]);
+
+  useEffect(() => {
+    onRendererReadyRef.current = onRendererReady;
+  }, [onRendererReady]);
 
   const handleCreated = useCallback(
     ({ gl }: { gl: THREE.WebGLRenderer }) => {
       isUnmountingRef.current = false;
       const domEl = gl.domElement;
       canvasElRef.current = domEl;
+      onRendererReadyRef.current?.(true);
 
       const handleLost = (event: Event) => {
         event.preventDefault();
         if (!isUnmountingRef.current) {
+          onRendererReadyRef.current?.(false);
           onContextLostRef.current("WebGL context was lost; switched to 2D overview.");
         }
       };
@@ -69,7 +80,7 @@ export default function ExperienceCanvas({
       frameloop={isActive && !prefersReduced ? "always" : "demand"}
       gl={{
         antialias: true,
-        powerPreference: "high-performance",
+        powerPreference,
         alpha: false,
         stencil: false,
         depth: true,

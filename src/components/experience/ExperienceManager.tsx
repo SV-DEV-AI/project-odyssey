@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import type { PerfSnapshot } from "@/components/experience/PerformanceMonitor";
+import type { WebGLCapabilities } from "@/lib/webgl";
 
 const DynamicExperienceCanvas = dynamic(
   () => import("@/components/experience/ExperienceCanvas"),
@@ -24,11 +25,18 @@ const DynamicExperienceCanvas = dynamic(
 );
 
 interface ExperienceManagerProps {
+  capabilities: WebGLCapabilities;
   onContextLost: (reason: string) => void;
 }
 
-export function ExperienceManager({ onContextLost }: ExperienceManagerProps) {
+const IS_DEV = process.env.NODE_ENV === "development";
+
+export function ExperienceManager({
+  capabilities,
+  onContextLost,
+}: ExperienceManagerProps) {
   const [isTabVisible, setIsTabVisible] = useState(true);
+  const [rendererReady, setRendererReady] = useState(false);
   const [perf, setPerf] = useState<PerfSnapshot | null>(null);
 
   useEffect(() => {
@@ -43,7 +51,9 @@ export function ExperienceManager({ onContextLost }: ExperienceManagerProps) {
     <div className="relative h-[340px] w-full overflow-hidden rounded-2xl border border-border-gold bg-void shadow-[var(--shadow-card)] sm:h-[420px]">
       <DynamicExperienceCanvas
         isActive={isTabVisible}
+        powerPreference={capabilities.powerPreference}
         onContextLost={onContextLost}
+        onRendererReady={setRendererReady}
         onPerfSample={setPerf}
       />
 
@@ -58,6 +68,14 @@ export function ExperienceManager({ onContextLost }: ExperienceManagerProps) {
           </span>
         )}
       </div>
+
+      {/* Development-only WebGL diagnostic pill */}
+      {IS_DEV && (
+        <div className="pointer-events-none absolute left-3 top-3 rounded-lg border border-border-subtle bg-void/85 px-2.5 py-1 font-mono text-[10px] text-ink-secondary backdrop-blur-sm">
+          DEV: WebGL2={String(capabilities.supported)} • ctx={capabilities.contextResult} •
+          renderer={rendererReady ? "ready" : "init"}
+        </div>
+      )}
     </div>
   );
 }

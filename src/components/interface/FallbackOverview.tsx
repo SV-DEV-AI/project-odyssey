@@ -11,19 +11,32 @@ import {
 } from "@/data/experience";
 import { ActionLink } from "@/components/common/ActionButton";
 
+import type { WebGLCapabilities } from "@/lib/webgl";
+
 interface FallbackOverviewProps {
   reason?: string;
+  devDiagnostics?: WebGLCapabilities;
 }
 
-export function FallbackOverview({ reason }: FallbackOverviewProps) {
+const IS_DEV = process.env.NODE_ENV === "development";
+
+export function FallbackOverview({ reason, devDiagnostics }: FallbackOverviewProps) {
   return (
     <div className="mx-auto max-w-[var(--spacing-container)] space-y-16 px-4 py-12 sm:px-6 sm:py-16">
       {reason && (
         <div
           role="note"
-          className="rounded-xl border border-border-gold bg-surface/80 px-4 py-3 text-xs text-ink-secondary"
+          className="space-y-1 rounded-xl border border-border-gold bg-surface/80 px-4 py-3 text-xs text-ink-secondary"
         >
-          <span className="font-semibold text-gold-400">2D Fallback Active:</span> {reason}
+          <p>
+            <span className="font-semibold text-gold-400">2D Fallback Active:</span> {reason}
+          </p>
+          {IS_DEV && devDiagnostics && (
+            <p className="font-mono text-[11px] text-ink-muted">
+              [DEV Diagnostics] webgl2Global={String(devDiagnostics.webgl2Global)} •
+              contextResult={devDiagnostics.contextResult} • rendererInit=skipped
+            </p>
+          )}
         </div>
       )}
 

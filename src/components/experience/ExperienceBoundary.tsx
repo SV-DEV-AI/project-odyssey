@@ -13,8 +13,11 @@ import { useOdysseyStore } from "@/store/useOdysseyStore";
 import { usePrefersReducedMotion } from "@/hooks/useReducedMotion";
 
 let cachedWebGL: WebGLCapabilities | null = null;
-const SERVER_WEBGL: { supported: boolean | null; renderer: string | null; reason?: string } = {
+const SERVER_WEBGL: WebGLCapabilities = {
   supported: null,
+  webgl2Global: false,
+  contextResult: "ssr",
+  powerPreference: "default",
   renderer: null,
 };
 
@@ -34,10 +37,10 @@ function getServerWebGLSnapshot() {
 }
 
 function InteractiveUniverseShell({
-  rendererLabel,
+  capabilities,
   onContextLost,
 }: {
-  rendererLabel: string | null;
+  capabilities: WebGLCapabilities;
   onContextLost: (reason: string) => void;
 }) {
   const activeWorld = useOdysseyStore((s) => s.activeWorld);
@@ -47,6 +50,7 @@ function InteractiveUniverseShell({
 
   const currentBlueprint =
     WORLDS_BLUEPRINT.find((w) => w.id === activeWorld) ?? WORLDS_BLUEPRINT[0]!;
+  const rendererLabel = capabilities.renderer;
 
   return (
     <div className="mx-auto max-w-[var(--spacing-container)] px-4 py-10 sm:px-6 sm:py-14">
@@ -108,7 +112,7 @@ function InteractiveUniverseShell({
             </div>
           </div>
 
-          <ExperienceManager onContextLost={onContextLost} />
+          <ExperienceManager capabilities={capabilities} onContextLost={onContextLost} />
         </div>
       </motion.section>
 
@@ -188,14 +192,20 @@ export function ExperienceBoundary() {
   }, [capabilities.supported, setWebglSupported]);
 
   if (experienceMode === "overview" || capabilities.supported === false || contextLossReason) {
+    const publicReason = contextLossReason
+      ? "WebGL context was lost; switched to 2D overview."
+      : capabilities.supported === false
+        ? "WebGL2 is unavailable in this browser or hardware configuration."
+        : undefined;
+
     return (
       <FallbackOverview
         reason={
-          contextLossReason ??
-          (capabilities.supported === false
-            ? (capabilities.reason ?? "WebGL2 is unavailable on this device.")
-            : undefined)
+          process.env.NODE_ENV === "development"
+            ? (contextLossReason ?? (capabilities.supported === false ? capabilities.reason : undefined))
+            : publicReason
         }
+        devDiagnostics={capabilities}
       />
     );
   }
@@ -203,11 +213,14 @@ export function ExperienceBoundary() {
   return (
     <ErrorBoundary
       fallback={
-        <FallbackOverview reason="An unexpected rendering error occurred; switched to 2D overview." />
+        <FallbackOverview
+          reason="An unexpected rendering error occurred; switched to 2D overview."
+          devDiagnostics={capabilities}
+        />
       }
     >
       <InteractiveUniverseShell
-        rendererLabel={capabilities.renderer}
+        capabilities={capabilities}
         onContextLost={setContextLossReason}
       />
     </ErrorBoundary>

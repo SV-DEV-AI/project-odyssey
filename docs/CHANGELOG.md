@@ -4,6 +4,12 @@ All notable planning and engineering milestones for Project Odyssey are document
 
 ---
 
+## [Phase 02.1] - 2026-12-10 — WebGL2 Runtime Diagnostic & Stabilization
+### Fixed / Added
+- Enhanced `src/lib/webgl.ts` (`detectWebGL2`) to probe `webgl2` with `high-performance` first and fall back to default `powerPreference` before reporting WebGL2 unavailable, plus WebGL1-only detection.
+- Passed the verified `powerPreference` from `detectWebGL2()` into `ExperienceCanvas` so Three.js uses the exact context options that succeeded.
+- Added development-only (`NODE_ENV === "development"`) diagnostic overlays in `ExperienceManager` and `FallbackOverview` showing WebGL2 availability, context creation result, renderer initialization status, and fallback reason while keeping internal diagnostics hidden in production.
+
 ## [Phase 02] - 2026-12-10 — Three.js & 3D Rendering Foundation
 ### Added
 - Installed exact pinned 3D dependencies: `three@0.187.0`, `@react-three/fiber@9.8.2`, `@react-three/drei@10.7.9`, and `@types/three@0.187.0` using `B:\npm-cache` and `B:\tmp`.
