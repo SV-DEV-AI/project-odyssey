@@ -8,17 +8,14 @@ import { ExperienceManager } from "@/components/experience/ExperienceManager";
 import { FallbackOverview } from "@/components/interface/FallbackOverview";
 import { PROFILE_DATA, CONTACT_DATA } from "@/data/profile";
 import { WORLDS_BLUEPRINT } from "@/data/worlds";
-import { detectWebGL2, type WebGLCapabilities } from "@/lib/webgl";
+import { checkWebGL2Support, type WebGLCapabilities } from "@/lib/webgl";
 import { useOdysseyStore } from "@/store/useOdysseyStore";
 import { usePrefersReducedMotion } from "@/hooks/useReducedMotion";
 
 let cachedWebGL: WebGLCapabilities | null = null;
 const SERVER_WEBGL: WebGLCapabilities = {
-  supported: null,
+  status: "ssr",
   webgl2Global: false,
-  contextResult: "ssr",
-  powerPreference: "default",
-  renderer: null,
 };
 
 function subscribeNoop(): () => void {
@@ -27,7 +24,7 @@ function subscribeNoop(): () => void {
 
 function getWebGLSnapshot() {
   if (!cachedWebGL) {
-    cachedWebGL = detectWebGL2();
+    cachedWebGL = checkWebGL2Support();
   }
   return cachedWebGL;
 }
@@ -47,10 +44,10 @@ function InteractiveUniverseShell({
   const setActiveWorld = useOdysseyStore((s) => s.setActiveWorld);
   const setExperienceMode = useOdysseyStore((s) => s.setExperienceMode);
   const prefersReduced = usePrefersReducedMotion();
+  const [rendererLabel, setRendererLabel] = useState<string | null>(null);
 
   const currentBlueprint =
     WORLDS_BLUEPRINT.find((w) => w.id === activeWorld) ?? WORLDS_BLUEPRINT[0]!;
-  const rendererLabel = capabilities.renderer;
 
   return (
     <div className="mx-auto max-w-[var(--spacing-container)] px-4 py-10 sm:px-6 sm:py-14">
@@ -68,7 +65,7 @@ function InteractiveUniverseShell({
           <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-border-subtle bg-surface/80 px-3 py-1 font-mono text-[11px] text-emerald-400">
             <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
             <span className="truncate">
-              WebGL2 Ready{rendererLabel ? ` (${rendererLabel})` : ""}
+              {rendererLabel ? `WebGL2 Ready (${rendererLabel})` : "Initializing WebGL2…"}
             </span>
           </span>
         </div>
@@ -112,7 +109,11 @@ function InteractiveUniverseShell({
             </div>
           </div>
 
-          <ExperienceManager capabilities={capabilities} onContextLost={onContextLost} />
+          <ExperienceManager
+            capabilities={capabilities}
+            onContextLost={onContextLost}
+            onRendererReady={setRendererLabel}
+          />
         </div>
       </motion.section>
 
@@ -179,6 +180,7 @@ export function ExperienceBoundary() {
   const experienceMode = useOdysseyStore((s) => s.experienceMode);
   const setWebglSupported = useOdysseyStore((s) => s.setWebglSupported);
   const [contextLossReason, setContextLossReason] = useState<string | null>(null);
+  const [renderError, setRenderError] = useState<string | null>(null);
   const capabilities = useSyncExternalStore(
     subscribeNoop,
     getWebGLSnapshot,
@@ -186,23 +188,32 @@ export function ExperienceBoundary() {
   );
 
   useEffect(() => {
-    if (capabilities.supported !== null) {
-      setWebglSupported(capabilities.supported);
+    if (capabilities.status !== "ssr") {
+      setWebglSupported(capabilities.status === "supported");
     }
-  }, [capabilities.supported, setWebglSupported]);
+  }, [capabilities.status, setWebglSupported]);
 
-  if (experienceMode === "overview" || capabilities.supported === false || contextLossReason) {
+  if (
+    experienceMode === "overview" ||
+    capabilities.status === "unsupported" ||
+    contextLossReason ||
+    renderError
+  ) {
     const publicReason = contextLossReason
       ? "WebGL context was lost; switched to 2D overview."
-      : capabilities.supported === false
-        ? "WebGL2 is unavailable in this browser or hardware configuration."
-        : undefined;
+      : renderError
+        ? "3D renderer could not be initialized; switched to 2D overview."
+        : capabilities.status === "unsupported"
+          ? "WebGL2 is unavailable in this browser or hardware configuration."
+          : undefined;
 
     return (
       <FallbackOverview
         reason={
           process.env.NODE_ENV === "development"
-            ? (contextLossReason ?? (capabilities.supported === false ? capabilities.reason : undefined))
+            ? (contextLossReason ??
+              renderError ??
+              (capabilities.status === "unsupported" ? capabilities.reason : undefined))
             : publicReason
         }
         devDiagnostics={capabilities}
@@ -212,9 +223,10 @@ export function ExperienceBoundary() {
 
   return (
     <ErrorBoundary
+      onError={(err) => setRenderError(err.message || "Three.js renderer initialization failed.")}
       fallback={
         <FallbackOverview
-          reason="An unexpected rendering error occurred; switched to 2D overview."
+          reason="3D renderer could not be initialized; switched to 2D overview."
           devDiagnostics={capabilities}
         />
       }

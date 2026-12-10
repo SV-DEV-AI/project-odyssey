@@ -4,6 +4,12 @@ All notable planning and engineering milestones for Project Odyssey are document
 
 ---
 
+## [Phase 02.2] - 2026-12-10 — Final WebGL2 Canvas Initialization Fix
+### Fixed
+- Replaced the temporary `<canvas>` WebGL2 probe + `WEBGL_lose_context` call in `src/lib/webgl.ts` with a zero-context-creation API check (`checkWebGL2Support`).
+- Allowed React Three Fiber (`ExperienceCanvas`) to create the single WebGL2 context directly inside `<ErrorBoundary>` using `powerPreference: "default"`.
+- Separated WebGL2 API support detection from Three.js renderer initialization status (`ExperienceManager` / `ExperienceBoundary`) while preserving the 2D fallback and private production diagnostics.
+
 ## [Phase 02.1] - 2026-12-10 — WebGL2 Runtime Diagnostic & Stabilization
 ### Fixed / Added
 - Enhanced `src/lib/webgl.ts` (`detectWebGL2`) to probe `webgl2` with `high-performance` first and fall back to default `powerPreference` before reporting WebGL2 unavailable, plus WebGL1-only detection.

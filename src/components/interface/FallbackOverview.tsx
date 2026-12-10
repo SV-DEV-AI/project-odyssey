@@ -33,8 +33,8 @@ export function FallbackOverview({ reason, devDiagnostics }: FallbackOverviewPro
           </p>
           {IS_DEV && devDiagnostics && (
             <p className="font-mono text-[11px] text-ink-muted">
-              [DEV Diagnostics] webgl2Global={String(devDiagnostics.webgl2Global)} •
-              contextResult={devDiagnostics.contextResult} • rendererInit=skipped
+              [DEV Diagnostics] webgl2Api={String(devDiagnostics.webgl2Global)} • status=
+              {devDiagnostics.status}
             </p>
           )}
         </div>

@@ -27,6 +27,7 @@ const DynamicExperienceCanvas = dynamic(
 interface ExperienceManagerProps {
   capabilities: WebGLCapabilities;
   onContextLost: (reason: string) => void;
+  onRendererReady?: (rendererName: string) => void;
 }
 
 const IS_DEV = process.env.NODE_ENV === "development";
@@ -34,9 +35,10 @@ const IS_DEV = process.env.NODE_ENV === "development";
 export function ExperienceManager({
   capabilities,
   onContextLost,
+  onRendererReady,
 }: ExperienceManagerProps) {
   const [isTabVisible, setIsTabVisible] = useState(true);
-  const [rendererReady, setRendererReady] = useState(false);
+  const [rendererName, setRendererName] = useState<string | null>(null);
   const [perf, setPerf] = useState<PerfSnapshot | null>(null);
 
   useEffect(() => {
@@ -47,13 +49,17 @@ export function ExperienceManager({
     return () => document.removeEventListener("visibilitychange", handleVisibility);
   }, []);
 
+  const handleReady = (name: string) => {
+    setRendererName(name);
+    onRendererReady?.(name);
+  };
+
   return (
     <div className="relative h-[340px] w-full overflow-hidden rounded-2xl border border-border-gold bg-void shadow-[var(--shadow-card)] sm:h-[420px]">
       <DynamicExperienceCanvas
         isActive={isTabVisible}
-        powerPreference={capabilities.powerPreference}
         onContextLost={onContextLost}
-        onRendererReady={setRendererReady}
+        onRendererReady={handleReady}
         onPerfSample={setPerf}
       />
 
@@ -72,8 +78,8 @@ export function ExperienceManager({
       {/* Development-only WebGL diagnostic pill */}
       {IS_DEV && (
         <div className="pointer-events-none absolute left-3 top-3 rounded-lg border border-border-subtle bg-void/85 px-2.5 py-1 font-mono text-[10px] text-ink-secondary backdrop-blur-sm">
-          DEV: WebGL2={String(capabilities.supported)} • ctx={capabilities.contextResult} •
-          renderer={rendererReady ? "ready" : "init"}
+          DEV: webgl2Api={String(capabilities.webgl2Global)} • renderer=
+          {rendererName ? "ready" : "initializing"}
         </div>
       )}
     </div>
