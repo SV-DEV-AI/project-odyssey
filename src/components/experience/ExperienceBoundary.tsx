@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { motion } from "motion/react";
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
 import { ActionButton, ActionLink } from "@/components/common/ActionButton";
+import { ExperienceManager } from "@/components/experience/ExperienceManager";
 import { FallbackOverview } from "@/components/interface/FallbackOverview";
 import { PROFILE_DATA, CONTACT_DATA } from "@/data/profile";
 import { WORLDS_BLUEPRINT } from "@/data/worlds";
@@ -32,7 +33,13 @@ function getServerWebGLSnapshot() {
   return SERVER_WEBGL;
 }
 
-function InteractiveUniverseShell({ rendererLabel }: { rendererLabel: string | null }) {
+function InteractiveUniverseShell({
+  rendererLabel,
+  onContextLost,
+}: {
+  rendererLabel: string | null;
+  onContextLost: (reason: string) => void;
+}) {
   const activeWorld = useOdysseyStore((s) => s.activeWorld);
   const setActiveWorld = useOdysseyStore((s) => s.setActiveWorld);
   const setExperienceMode = useOdysseyStore((s) => s.setExperienceMode);
@@ -43,7 +50,6 @@ function InteractiveUniverseShell({ rendererLabel }: { rendererLabel: string | n
 
   return (
     <div className="mx-auto max-w-[var(--spacing-container)] px-4 py-10 sm:px-6 sm:py-14">
-      {/* Phase 01 Staging Hero */}
       <motion.section
         aria-labelledby="odyssey-hero-title"
         initial={prefersReduced ? false : { opacity: 0, y: 12 }}
@@ -53,15 +59,17 @@ function InteractiveUniverseShell({ rendererLabel }: { rendererLabel: string | n
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="inline-flex items-center gap-2 rounded-full border border-border-gold bg-surface px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.2em] text-gold-400">
-            Phase 01 • Application Foundation
+            Phase 02 • 3D Rendering Foundation
           </span>
-          <span className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface/80 px-3 py-1 font-mono text-[11px] text-emerald-400">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            WebGL2 Ready{rendererLabel ? ` (${rendererLabel.slice(0, 34)})` : ""}
+          <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-border-subtle bg-surface/80 px-3 py-1 font-mono text-[11px] text-emerald-400">
+            <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+            <span className="truncate">
+              WebGL2 Ready{rendererLabel ? ` (${rendererLabel})` : ""}
+            </span>
           </span>
         </div>
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+        <div className="mt-8 grid gap-8 lg:grid-cols-[1.05fr_1.15fr] lg:items-center">
           <div className="space-y-4">
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-ink-secondary">
               {PROFILE_DATA.roleHeadline}
@@ -76,6 +84,13 @@ function InteractiveUniverseShell({ rendererLabel }: { rendererLabel: string | n
             <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary sm:text-base">
               {PROFILE_DATA.bio}
             </p>
+
+            <div className="rounded-xl border border-border-subtle bg-surface/70 p-3.5 text-xs text-ink-secondary">
+              <span className="font-mono uppercase tracking-wider text-gold-400">
+                Active Camera Preset:
+              </span>{" "}
+              {currentBlueprint.indexLabel} — {currentBlueprint.title}
+            </div>
 
             <div className="flex flex-wrap gap-3 pt-2">
               <ActionButton
@@ -93,30 +108,11 @@ function InteractiveUniverseShell({ rendererLabel }: { rendererLabel: string | n
             </div>
           </div>
 
-          {/* 3D Canvas Boundary Staging Card */}
-          <div className="rounded-2xl border border-border-gold bg-surface/85 p-5">
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-gold-400">
-              {currentBlueprint.indexLabel} • Planned Sector
-            </p>
-            <h2 className="mt-2 font-display text-2xl font-semibold text-ink-primary">
-              {currentBlueprint.title}
-            </h2>
-            <p className="mt-1 text-xs font-medium text-ink-secondary">
-              {currentBlueprint.subtitle}
-            </p>
-            <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-              {currentBlueprint.summary}
-            </p>
-            <div className="mt-4 rounded-xl border border-border-subtle bg-void/70 p-3 text-xs text-ink-muted">
-              <span className="font-semibold text-ink-secondary">3D Canvas Boundary:</span>{" "}
-              WebGL2 capability verified. Interactive 3D worlds, physics, and controllers are
-              scheduled for Phases 02–05.
-            </div>
-          </div>
+          <ExperienceManager onContextLost={onContextLost} />
         </div>
       </motion.section>
 
-      {/* World Blueprint Selector */}
+      {/* Semantic Sector Selector (accessible navigation outside 3D canvas) */}
       <section aria-labelledby="world-roadmap-heading" className="mt-10 space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -131,7 +127,7 @@ function InteractiveUniverseShell({ rendererLabel }: { rendererLabel: string | n
             </h2>
           </div>
           <p className="text-xs text-ink-muted">
-            Select a sector to preview its planned architecture and content scope.
+            Select a sector to reposition the 3D camera rig preset.
           </p>
         </div>
 
@@ -178,6 +174,7 @@ function InteractiveUniverseShell({ rendererLabel }: { rendererLabel: string | n
 export function ExperienceBoundary() {
   const experienceMode = useOdysseyStore((s) => s.experienceMode);
   const setWebglSupported = useOdysseyStore((s) => s.setWebglSupported);
+  const [contextLossReason, setContextLossReason] = useState<string | null>(null);
   const capabilities = useSyncExternalStore(
     subscribeNoop,
     getWebGLSnapshot,
@@ -190,13 +187,14 @@ export function ExperienceBoundary() {
     }
   }, [capabilities.supported, setWebglSupported]);
 
-  if (experienceMode === "overview" || capabilities.supported === false) {
+  if (experienceMode === "overview" || capabilities.supported === false || contextLossReason) {
     return (
       <FallbackOverview
         reason={
-          capabilities.supported === false
+          contextLossReason ??
+          (capabilities.supported === false
             ? (capabilities.reason ?? "WebGL2 is unavailable on this device.")
-            : undefined
+            : undefined)
         }
       />
     );
@@ -208,7 +206,10 @@ export function ExperienceBoundary() {
         <FallbackOverview reason="An unexpected rendering error occurred; switched to 2D overview." />
       }
     >
-      <InteractiveUniverseShell rendererLabel={capabilities.renderer} />
+      <InteractiveUniverseShell
+        rendererLabel={capabilities.renderer}
+        onContextLost={setContextLossReason}
+      />
     </ErrorBoundary>
   );
 }

@@ -4,6 +4,17 @@ All notable planning and engineering milestones for Project Odyssey are document
 
 ---
 
+## [Phase 02] - 2026-12-10 — Three.js & 3D Rendering Foundation
+### Added
+- Installed exact pinned 3D dependencies: `three@0.187.0`, `@react-three/fiber@9.8.2`, `@react-three/drei@10.7.9`, and `@types/three@0.187.0` using `B:\npm-cache` and `B:\tmp`.
+- Added `transpilePackages: ["three", "@react-three/drei"]` in `next.config.ts`.
+- Implemented client-only 3D rendering architecture under `src/components/experience/`:
+  - `ExperienceManager.tsx` (`next/dynamic` with `ssr: false`, `visibilitychange` pause, non-blocking telemetry overlay)
+  - `ExperienceCanvas.tsx` (R3F `<Canvas>`, `dpr`, `ACESFilmicToneMapping`, `frameloop` pause on inactive/reduced-motion, clean unmount `webglcontextlost` handling)
+  - `ExperienceScene.tsx`, `CameraRig.tsx` (perspective presets per sector, zero per-frame allocations), `SceneLighting.tsx` (shadow-free key/rim/hemisphere), `SceneEnvironment.tsx` (obsidian plaza, gold accents, fog, disposal on unmount), and `PerformanceMonitor.tsx` (ref-based 1Hz sampling + adaptive DPR).
+- Updated `ExperienceBoundary.tsx` to integrate `ExperienceManager` alongside semantic HTML sector controls and 2D fallback/Recruiter Overview.
+- Verified `tsc --noEmit`, `eslint`, `next build`, and browser runtime/resize/unmount-remount/mobile checks (`14 calls`, `8 geo`, no geometry leak).
+
 ## [Phase 01] - 2026-12-10 — Application Foundation & Scaffold
 ### Added
 - Configured `B:\npm-cache` and `B:\tmp` to prevent `C:` drive `ENOSPC`.
