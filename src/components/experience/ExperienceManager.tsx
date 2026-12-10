@@ -2,7 +2,9 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import type { DevMovementTelemetry } from "@/components/experience/ExperienceCanvas";
 import type { PerfSnapshot } from "@/components/experience/PerformanceMonitor";
+import { ControlsGuide } from "@/components/interface/ControlsGuide";
 import type { WebGLCapabilities } from "@/lib/webgl";
 
 const DynamicExperienceCanvas = dynamic(
@@ -40,6 +42,7 @@ export function ExperienceManager({
   const [isTabVisible, setIsTabVisible] = useState(true);
   const [rendererName, setRendererName] = useState<string | null>(null);
   const [perf, setPerf] = useState<PerfSnapshot | null>(null);
+  const [devTelemetry, setDevTelemetry] = useState<DevMovementTelemetry | null>(null);
 
   useEffect(() => {
     const handleVisibility = () => {
@@ -61,13 +64,12 @@ export function ExperienceManager({
         onContextLost={onContextLost}
         onRendererReady={handleReady}
         onPerfSample={setPerf}
+        onDevTelemetry={IS_DEV ? setDevTelemetry : undefined}
       />
 
-      {/* Non-blocking subtle viewport telemetry overlay */}
+      {/* Non-blocking subtle viewport telemetry & controls overlay */}
       <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-ink-secondary">
-        <span className="rounded-full border border-border-subtle bg-void/80 px-2.5 py-1 backdrop-blur-sm">
-          R3F v9 • Phase 02 Test Stage
-        </span>
+        <ControlsGuide />
         {perf && (
           <span className="rounded-full border border-border-subtle bg-void/80 px-2.5 py-1 backdrop-blur-sm">
             {perf.fps} FPS • {perf.drawCalls} calls • {perf.geometries} geo • DPR {perf.dpr}
@@ -75,11 +77,34 @@ export function ExperienceManager({
         )}
       </div>
 
-      {/* Development-only WebGL diagnostic pill */}
+      {/* Development-only WebGL & Movement diagnostic panel */}
       {IS_DEV && (
-        <div className="pointer-events-none absolute left-3 top-3 rounded-lg border border-border-subtle bg-void/85 px-2.5 py-1 font-mono text-[10px] text-ink-secondary backdrop-blur-sm">
-          DEV: webgl2Api={String(capabilities.webgl2Global)} • renderer=
-          {rendererName ? "ready" : "initializing"}
+        <div
+          aria-label="Development Movement Diagnostics"
+          className="pointer-events-none absolute left-3 top-3 space-y-0.5 rounded-lg border border-border-subtle bg-void/85 px-2.5 py-1.5 font-mono text-[10px] text-ink-secondary backdrop-blur-sm"
+        >
+          <div>
+            DEV: webgl2Api={String(capabilities.webgl2Global)} • renderer=
+            {rendererName ? "ready" : "initializing"}
+          </div>
+          {devTelemetry && (
+            <>
+              <div>
+                Keyboard input:{" "}
+                <span className={devTelemetry.inputReceived ? "text-emerald-400" : "text-gold-400"}>
+                  {devTelemetry.inputReceived ? "RECEIVED" : "NOT RECEIVED"}
+                </span>{" "}
+                • Key: {devTelemetry.activeKey}
+              </div>
+              <div>
+                Pos: ({devTelemetry.x.toFixed(2)}, {devTelemetry.y.toFixed(2)},{" "}
+                {devTelemetry.z.toFixed(2)}) • Vel: {devTelemetry.velocity.toFixed(2)} m/s
+              </div>
+              <div>
+                Grounded: {String(devTelemetry.grounded)} • Cam: {devTelemetry.cameraFollow}
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>

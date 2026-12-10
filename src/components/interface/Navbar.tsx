@@ -49,9 +49,10 @@ export function Navbar() {
               <button
                 key={world.id}
                 type="button"
-                onClick={() => {
+                onClick={(e) => {
                   setActiveWorld(world.id);
                   setExperienceMode("interactive");
+                  if (e.detail > 0) e.currentTarget.blur();
                 }}
                 aria-current={isActive ? "step" : undefined}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
@@ -70,9 +71,10 @@ export function Navbar() {
           <ActionButton
             variant={experienceMode === "overview" ? "primary" : "secondary"}
             size="sm"
-            onClick={() =>
-              setExperienceMode(experienceMode === "overview" ? "interactive" : "overview")
-            }
+            onClick={(e) => {
+              setExperienceMode(experienceMode === "overview" ? "interactive" : "overview");
+              if (e.detail > 0) e.currentTarget.blur();
+            }}
             aria-pressed={experienceMode === "overview"}
           >
             {experienceMode === "overview" ? "Universe Shell" : "Recruiter Overview"}

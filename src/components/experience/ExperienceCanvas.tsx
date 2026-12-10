@@ -5,13 +5,24 @@ import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 import { ExperienceScene } from "@/components/experience/ExperienceScene";
 import type { PerfSnapshot } from "@/components/experience/PerformanceMonitor";
-import { usePrefersReducedMotion } from "@/hooks/useReducedMotion";
 
 interface ExperienceCanvasProps {
   isActive: boolean;
   onContextLost: (reason: string) => void;
   onRendererReady?: (rendererName: string) => void;
   onPerfSample?: (snapshot: PerfSnapshot) => void;
+  onDevTelemetry?: (telemetry: DevMovementTelemetry) => void;
+}
+
+export interface DevMovementTelemetry {
+  inputReceived: boolean;
+  activeKey: string;
+  x: number;
+  y: number;
+  z: number;
+  velocity: number;
+  grounded: boolean;
+  cameraFollow: string;
 }
 
 function readRendererLabel(gl: THREE.WebGLRenderer): string {
@@ -35,9 +46,9 @@ export default function ExperienceCanvas({
   onContextLost,
   onRendererReady,
   onPerfSample,
+  onDevTelemetry,
 }: ExperienceCanvasProps) {
   const [dpr, setDpr] = useState(1.25);
-  const prefersReduced = usePrefersReducedMotion();
   const canvasElRef = useRef<HTMLCanvasElement | null>(null);
   const lostHandlerRef = useRef<((event: Event) => void) | null>(null);
   const isUnmountingRef = useRef(false);
@@ -88,9 +99,9 @@ export default function ExperienceCanvas({
   return (
     <Canvas
       dpr={dpr}
-      camera={{ fov: 45, near: 0.1, far: 120, position: [0, 3.1, 8.8] }}
+      camera={{ fov: 45, near: 0.1, far: 120, position: [0, 2.65, 10.4] }}
       shadows={false}
-      frameloop={isActive && !prefersReduced ? "always" : "demand"}
+      frameloop={isActive ? "always" : "demand"}
       gl={{
         antialias: true,
         powerPreference: "default",
@@ -108,6 +119,7 @@ export default function ExperienceCanvas({
         dpr={dpr}
         onDprChange={setDpr}
         onPerfSample={onPerfSample}
+        onDevTelemetry={onDevTelemetry}
       />
     </Canvas>
   );

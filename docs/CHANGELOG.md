@@ -4,6 +4,17 @@ All notable planning and engineering milestones for Project Odyssey are document
 
 ---
 
+## [Phase 03] - 2026-12-10 — Character Controller & Camera Mechanics
+### Added
+- `src/hooks/useCharacterInput.ts`: Ref-based keyboard input manager supporting WASD, Arrow keys, `Shift` (run), and `Space` (jump), with scroll-prevention for gameplay keys, text-entry-only guards, and automatic key reset on blur/visibility/unmount.
+- `src/lib/cameraConfig.ts`: Reusable third-person follow camera configuration (`FOLLOW_CAMERA_CONFIG`) and extensible sector presets (`WORLD_CAMERA_PRESETS`) for Arrival, Production District, Beyond, and Connect Station.
+- `src/components/experience/CharacterModel.tsx`: Procedural humanoid explorer silhouette (midnight-navy & brushed-gold accents) with ref-driven procedural walk/run/jump limb animation and unmount disposal.
+- `src/components/experience/CharacterController.tsx`: Camera-relative XZ movement, normalized diagonals, smooth acceleration/deceleration, smooth yaw rotation, single-jump gravity, and monolith/plaza boundary collision.
+- `src/components/interface/ControlsGuide.tsx`: Compact desktop gameplay controls overlay (`W A S D`, `Arrow Keys`, `Shift`, `Space`).
+### Changed / Fixed
+- Upgraded `CameraRig.tsx` to smooth third-person character following with floor-clipping guard, monolith occlusion guard, sector preset switching, and optional pointer-drag orbit (no pointer lock).
+- Fixed `ExperienceCanvas.tsx` `frameloop` so `prefers-reduced-motion` no longer freezes gameplay (`frameloop={isActive ? "always" : "demand"}`), added pointer-click button blur in `Navbar.tsx` and `ExperienceBoundary.tsx`, and added dev-only live movement diagnostics in `ExperienceManager.tsx`.
+
 ## [Phase 02.2] - 2026-12-10 — Final WebGL2 Canvas Initialization Fix
 ### Fixed
 - Replaced the temporary `<canvas>` WebGL2 probe + `WEBGL_lose_context` call in `src/lib/webgl.ts` with a zero-context-creation API check (`checkWebGL2Support`).

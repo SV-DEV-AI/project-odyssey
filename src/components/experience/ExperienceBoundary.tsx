@@ -60,7 +60,7 @@ function InteractiveUniverseShell({
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="inline-flex items-center gap-2 rounded-full border border-border-gold bg-surface px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.2em] text-gold-400">
-            Phase 02 • 3D Rendering Foundation
+            Phase 03 • Character & Camera Mechanics
           </span>
           <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-border-subtle bg-surface/80 px-3 py-1 font-mono text-[11px] text-emerald-400">
             <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
@@ -143,7 +143,10 @@ function InteractiveUniverseShell({
               <button
                 key={world.id}
                 type="button"
-                onClick={() => setActiveWorld(world.id)}
+                onClick={(e) => {
+                  setActiveWorld(world.id);
+                  if (e.detail > 0) e.currentTarget.blur();
+                }}
                 className={`rounded-2xl border p-5 text-left transition-all cursor-pointer ${
                   isSelected
                     ? "border-gold-400 bg-surface-elevated shadow-[var(--shadow-gold-glow)]"
