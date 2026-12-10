@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@theme {
+  /* Color Palette — Midnight Navy, Warm Gold, Crisp Editorial Contrast */
+  --color-void: #050811;
+  --color-obsidian: #090e1c;
+  --color-surface: #0f172a;
+  --color-surface-elevated: #162038;
+  --color-border-subtle: rgba(148, 163, 184, 0.16);
+  --color-border-gold: rgba(212, 175, 55, 0.35);
+
+  --color-ink-primary: #f8fafc;
+  --color-ink-secondary: #94a3b8;
+  --color-ink-muted: #64748b;
+
+  --color-gold-400: #fbbf24;
+  --color-gold-500: #d4af37;
+  --color-gold-600: #b48a1e;
+  --color-emerald-400: #34d399;
+
+  /* Typography */
+  --font-display: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* Spacing & Layout */
+  --spacing-section: 5.5rem;
+  --spacing-container: 76rem;
+
+  /* Radius */
+  --radius-card: 1rem;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-card: 0 20px 50px -15px rgba(2, 6, 23, 0.7);
+  --shadow-gold-glow: 0 0 32px -6px rgba(212, 175, 55, 0.28);
+
+  /* Transitions */
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-ui: 240ms;
+  --duration-scene: 600ms;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-void);
+    color: var(--color-ink-primary);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-void);
+    color: var(--color-ink-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold-400);
+    outline-offset: 3px;
+  }
+}
+
+/* Subtle cosmic grid backdrop */
+.odyssey-grid-bg {
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.08), transparent 55%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
